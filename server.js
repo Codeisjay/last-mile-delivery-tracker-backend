@@ -22,9 +22,23 @@ const app = express();
 app.use(helmet());
 app.use(cors());
 app.use(express.json());
+app.use((req, res, next) => {
+  if (req.path !== '/' && req.path.endsWith('/')) {
+    req.url = req.url.slice(0, -1);
+  }
+  next();
+});
 app.use(createRateLimiter());
 
 app.get('/health', (req, res) => {
+  res.json({ status: 'ok', timestamp: new Date() });
+});
+
+app.get('/api', (req, res) => {
+  res.json({ success: true, message: 'Last-Mile Delivery Tracker API is running' });
+});
+
+app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date() });
 });
 
@@ -40,7 +54,9 @@ app.use('/api/admin', adminRoutes);
 app.use((req, res) => {
   res.status(404).json({
     success: false,
-    message: 'Endpoint not found'
+    message: 'Endpoint not found',
+    path: req.originalUrl,
+    method: req.method
   });
 });
 
