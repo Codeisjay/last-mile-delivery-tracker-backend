@@ -30,6 +30,14 @@ app.use((req, res, next) => {
 });
 app.use(createRateLimiter());
 
+app.get('/', (req, res) => {
+  res.json({
+    success: true,
+    message: 'Last-Mile Delivery Tracker API is running',
+    endpoints: ['/health', '/api', '/api/health']
+  });
+});
+
 app.get('/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date() });
 });
